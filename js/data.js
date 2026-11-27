@@ -4,19 +4,26 @@
 window.ALY = {
   contact: {
     email: 'pnfastners99@gmail.com',
-    phone: '+91 72085 40862',
-    phoneRaw: '917208540862',
-    address: ['Gala No. 7, Sector 1, Gorai Pada', 'Vasai Taluka Industrial Estate', 'Vasai East, Dist. Thane, Maharashtra'],
-    map: 'https://www.google.com/maps/search/?api=1&query=Vasai+Taluka+Industrial+Estate+Gorai+Pada+Vasai+East'
+    phone: '+91 88509 08154',
+    phoneRaw: '918850908154',
+    address: ['Gala No. 7, Sector 1, Gorai Pada', 'Vasai Taluka Industrial Estate', 'Vasai East, Thane, Maharashtra'],
+    gst: '[INSERT GST NUMBER]'
   },
 
+  /* g = grade chart shown inside each material card: [grade, typical use] */
   materials: [
-    { k: 'MS', n: 'Mild steel', note: 'Economical general-purpose steel. Takes zinc, black and nickel finishes well.', sw: 'linear-gradient(135deg,#7d848c,#b9c0c7 45%,#6c737b)' },
-    { k: 'SS', n: 'Stainless steel', note: 'Corrosion resistant for outdoor, food, pharma and marine-adjacent use.', sw: 'linear-gradient(135deg,#c9d0d6,#f4f6f8 45%,#a9b2ba)' },
-    { k: 'Brass', n: 'Brass', note: 'Good conductivity, non-sparking and naturally decorative.', sw: 'linear-gradient(135deg,#a8842c,#e9cf7a 45%,#8f6e1f)' },
-    { k: 'Copper', n: 'Copper', note: 'Highest electrical conductivity, for contacts and electrical rivets.', sw: 'linear-gradient(135deg,#9a4f2c,#e4a27c 45%,#7f3e20)' },
-    { k: 'Aluminium', n: 'Aluminium', note: 'Lightweight and corrosion resistant. Easy to set.', sw: 'linear-gradient(135deg,#aab4bd,#e8edf1 45%,#9aa4ad)' },
-    { k: 'Alloy Steel', n: 'Alloy steel', note: 'Heat-treatable for high-tensile property classes such as 8.8, 10.9 and 12.9.', sw: 'linear-gradient(135deg,#3b4148,#7b838c 45%,#2c3137)' }
+    { k: 'SS', n: 'Stainless steel', note: 'Corrosion resistant for outdoor, food, pharma and marine-adjacent use.', sw: 'linear-gradient(135deg,#c9d0d6,#f4f6f8 45%,#a9b2ba)',
+      g: [['SS 202', 'Economical, indoor use'], ['SS 304', 'Standard 18/8, general corrosion resistance'], ['SS 316', 'Molybdenum grade for marine and chemical duty'], ['SS 410', 'Hardenable, wear resistant'], ['SS 416', 'Free-machining, for turned parts']] },
+    { k: 'MS', n: 'Mild steel / carbon steel', note: 'Economical general-purpose steel. Takes zinc, black and nickel finishes well.', sw: 'linear-gradient(135deg,#7d848c,#b9c0c7 45%,#6c737b)',
+      g: [['Mild Steel IS 1367', 'Fastener-grade steel for general use'], ['EN8', 'Medium carbon, higher strength'], ['EN9', 'Higher carbon, good wear resistance'], ['EN24', 'Nickel-chrome-moly, high tensile']] },
+    { k: 'Brass', n: 'Brass', note: 'Good conductivity, non-sparking and naturally decorative.', sw: 'linear-gradient(135deg,#a8842c,#e9cf7a 45%,#8f6e1f)',
+      g: [['IS 319 Free Cutting Brass', 'Excellent machinability for turned and threaded parts']] },
+    { k: 'Copper', n: 'Copper', note: 'Highest electrical conductivity, for contacts and electrical rivets.', sw: 'linear-gradient(135deg,#9a4f2c,#e4a27c 45%,#7f3e20)',
+      g: [['ETP Copper', '99.9% Cu, best electrical conductivity'], ['Phosphor Bronze', 'Springy, wear and fatigue resistant']] },
+    { k: 'Aluminium', n: 'Aluminium', note: 'Lightweight and corrosion resistant. Easy to set.', sw: 'linear-gradient(135deg,#aab4bd,#e8edf1 45%,#9aa4ad)',
+      g: [['Al 6061', 'Structural, good corrosion resistance'], ['Al 2024', 'High strength-to-weight ratio']] },
+    { k: 'Alloy Steel', n: 'Alloy steel', note: 'Heat-treated for high-tensile fasteners.', sw: 'linear-gradient(135deg,#3b4148,#7b838c 45%,#2c3137)',
+      g: [['Grade 8.8', 'Min. tensile 800 MPa'], ['Grade 10.9', 'Min. tensile 1,000 MPa'], ['Grade 12.9', 'Min. tensile 1,200 MPa']] }
   ],
 
   finishes: [
@@ -95,7 +102,7 @@ window.ALY = {
     },
     {
       id: 'bolts', code: 'BLT', name: 'Bolts', one: 'bolt', short: 'Hex, socket, carriage, U, eye, stud and anchor bolts',
-      intro: 'Bolts in standard property classes, from general fixing grade 4.6 up to high-tensile 12.9, finished for indoor, outdoor and structural duty.',
+      intro: 'Hex, socket, carriage and special bolts in mild, stainless and alloy steel, finished for indoor, outdoor and structural duty.',
       sizeKind: 'M', dim: 'Thread',
       types: [
         { k: 'hex', n: 'Hex bolt', g: 'Head', d: 'Six-sided head for spanner tightening. The workhorse of structural fixing.' },
@@ -109,11 +116,10 @@ window.ALY = {
         { k: 'custom', n: 'Custom bolts', g: 'Special', d: 'Special shanks, cross holes and lengths made to drawing.' }
       ],
       specs: [
-        { l: 'Grades', v: ['4.6', '5.6', '8.8', '10.9', '12.9'] },
-        { l: 'Finish', v: ['Zinc', 'HDG', 'Black', 'Natural'] },
-        { l: 'Materials', v: ['MS', 'SS', 'Alloy Steel'] }
+        { l: 'Materials', v: ['MS', 'SS', 'Alloy Steel'] },
+        { l: 'Finish', v: ['Zinc', 'HDG', 'Black', 'Natural'] }
       ],
-      sel: { a: 'Grades', b: 'Finish' },
+      sel: { a: 'Materials', b: 'Finish' },
       sizes: {
         caption: 'Metric bolts (mm)',
         head: ['Thread', 'Pitch', 'Hex across flats', 'Length L'],
@@ -122,6 +128,38 @@ window.ALY = {
       dias: [5, 6, 8, 10, 12, 14, 16, 20],
       lens: [10, 12, 16, 20, 25, 30, 40, 50, 60, 80, 100, 120, 150, 200],
       apps: ['Structural steel and fabrication', 'Machinery and equipment', 'Pipe supports and clamping', 'Lifting and rigging points', 'Concrete fixing']
+    },
+    {
+      id: 'nuts', code: 'NUT', name: 'Nuts', one: 'nut', short: 'Hex, nylon insert lock, flange and wing nuts, plus flat and spring washers',
+      intro: 'Nuts to match every bolt and screw we make, with flat and spring washers to complete the joint.',
+      sizeKind: 'M', dim: 'Thread', noLen: true,
+      types: [
+        { k: 'hex', n: 'Hex nut', g: 'Nuts', d: 'Six-sided nut for spanner tightening. The standard partner for hex bolts.' },
+        { k: 'nylock', n: 'Nylon insert lock nut', g: 'Nuts', d: 'Nylon collar grips the thread to resist loosening under vibration.' },
+        { k: 'flange', n: 'Flange nut', g: 'Nuts', d: 'Built-in washer face spreads the load and covers oversized holes.' },
+        { k: 'wing', n: 'Wing nut', g: 'Nuts', d: 'Two wings for quick tightening by hand, without tools.' },
+        { k: 'flatwasher', n: 'Flat washer', g: 'Washers', d: 'Plain washer that spreads clamping load and protects the surface.' },
+        { k: 'springwasher', n: 'Spring washer', g: 'Washers', d: 'Split, helical washer that keeps tension in the joint.' }
+      ],
+      specs: [
+        { l: 'Materials', v: ['MS', 'SS', 'Brass', 'Alloy Steel'] },
+        { l: 'Finish', v: ['Zinc', 'HDG', 'Black', 'Natural', 'Nickel'] },
+        { l: 'Threads', v: ['Metric', 'BSW', 'UNC', 'UNF'] }
+      ],
+      sel: { a: 'Materials', b: 'Finish' },
+      sizes: {
+        caption: 'Metric nuts and washers (mm)',
+        head: ['Thread', 'Pitch', 'Across flats', 'Hex nut height', 'Lock nut height', 'Flat washer OD × t', 'Spring washer t'],
+        rows: [['M3', '0.50', '5.5', '2.4', '4.0', '7 × 0.5', '0.8'], ['M4', '0.70', '7', '3.2', '5.0', '9 × 0.8', '0.9'], ['M5', '0.80', '8', '4.7', '5.0', '10 × 1.0', '1.2'], ['M6', '1.00', '10', '5.2', '6.0', '12 × 1.6', '1.6'], ['M8', '1.25', '13', '6.8', '8.0', '16 × 1.6', '2.0'], ['M10', '1.50', '16', '8.4', '10.0', '20 × 2.0', '2.2'], ['M12', '1.75', '18', '10.8', '12.0', '24 × 2.5', '2.5'], ['M16', '2.00', '24', '14.8', '16.0', '30 × 3.0', '3.5'], ['M20', '2.50', '30', '18.0', '20.0', '37 × 3.0', '4.0'], ['M24', '3.00', '36', '21.5', '24.0', '44 × 4.0', '5.0']]
+      },
+      sizes2: {
+        caption: 'Imperial hex nuts (inches)',
+        head: ['Size', 'UNC TPI', 'UNF TPI', 'Across flats', 'Height'],
+        rows: [['1/4″', '20', '28', '7/16', '7/32'], ['5/16″', '18', '24', '1/2', '17/64'], ['3/8″', '16', '24', '9/16', '21/64'], ['1/2″', '13', '20', '3/4', '7/16'], ['5/8″', '11', '18', '15/16', '35/64'], ['3/4″', '10', '16', '1-1/8', '41/64']]
+      },
+      dias: [3, 4, 5, 6, 8, 10, 12, 16, 20, 24],
+      lens: [],
+      apps: ['Structural and fabrication joints', 'Machinery subject to vibration', 'Electrical panels and enclosures', 'Quick-release fixtures and jigs', 'Automotive and appliance assemblies']
     },
     {
       id: 'turned', code: 'TRN', name: 'Turned components', one: 'turned component', short: 'Bushes, spacers, shafts, pins, inserts and CNC parts',
@@ -151,12 +189,5 @@ window.ALY = {
       lens: [5, 8, 10, 12, 16, 20, 25, 30, 40, 50, 60, 80, 100, 120, 150],
       apps: ['Pumps and valves', 'Electrical connectors and terminals', 'Automotive sub-assemblies', 'Textile and packaging machinery', 'OEM replacement parts']
     }
-  ],
-
-  custom: [
-    { n: 'Drawing-based', d: 'Send a drawing or a sample. We study it, suggest the material and process, and quote.' },
-    { n: 'Prototypes', d: 'Small trial batches so you can validate fit and function before volume orders.' },
-    { n: 'High-tolerance', d: 'Critical dimensions held and checked at every stage of production.' },
-    { n: 'OEM components', d: 'Repeatable batch supply for original equipment manufacturers.' }
   ]
 };
