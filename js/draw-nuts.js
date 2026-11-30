@@ -34,7 +34,7 @@
     flange: () => ({ g: hexSide(140, 178, 40) + P(`M178,${CY - 44}L194,${CY - 54}V${CY + 54}L178,${CY + 44}Z`) + bore(140, 194), x1: 140, x2: 194, ins: 'flange', m: 'h' }),
     wing: () => {
       const wing = s => P(`M168,${CY + s * 22}C150,${CY + s * 48} 138,${CY + s * 76} 154,${CY + s * 82}C172,${CY + s * 88} 192,${CY + s * 62} 198,${CY + s * 24}Z`);
-      return { g: wing(-1) + wing(1) + P(`M160,${CY - 22}H204L212,${CY - 28}V${CY + 28}L204,${CY + 22}H160Z`) + bore(160, 212), x1: 160, x2: 212, m: 'h' };
+      return { g: wing(-1) + wing(1) + P(`M160,${CY - 22}H204L212,${CY - 28}V${CY + 28}L204,${CY + 22}H160Z`) + bore(160, 212), x1: 160, x2: 212, m: 'h', ext: 88 };
     },
     flatwasher: () => ({ g: R(174, CY - 40, 10, 80) + Ln(174, CY - r - 1, 184, CY - r - 1, 'h') + Ln(174, CY + r + 1, 184, CY + r + 1, 'h'), x1: 174, x2: 184, ins: 'ring', m: 't' }),
     springwasher: () => ({ g: P(`M172,${CY - 38}H182L185,${CY - 2}H175Z`) + P(`M175,${CY + 2}H185L188,${CY + 38}H178Z`) + Ln(174, CY - r, 186, CY - r, 'h') + Ln(176, CY + r, 188, CY + r, 'h'), x1: 172, x2: 188, ins: 'split', m: 't' })
@@ -56,7 +56,9 @@
     const ins = o.inset === false || !s.ins ? '' : inset(s.ins);
     const dm = o.nodim ? '' : dims(s.x1, s.x2, s.m, o.d || 'd');
     // thumbnails (no dimensions) enlarge the part so it reads at the same size as the other families
-    const body = o.nodim ? `<g transform="translate(180 ${CY}) scale(1.6) translate(-180 -${CY})">${s.g}</g>` : s.g;
+    // capped so the tallest part (ext = half-height from the centre line) still fits inside the 0-200 viewBox
+    const k = Math.min(1.6, 94 / (s.ext || 56));
+    const body = o.nodim ? `<g transform="translate(180 ${CY}) scale(${k.toFixed(3)}) translate(-180 -${CY})">${s.g}</g>` : s.g;
     return `<svg viewBox="0 0 360 200" class="dwg" role="img" aria-label="${o.label || type} drawing"><line class="c" x1="${o.nodim ? 60 : 110}" y1="${CY}" x2="${o.nodim ? 300 : 250}" y2="${CY}"/>${body}${ins}${dm}</svg>`;
   };
 })();

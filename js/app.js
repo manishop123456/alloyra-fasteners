@@ -77,15 +77,20 @@ function tile(p, t, on) {
 /* ---------- products page: catalogue cards (layout A) ---------- */
 const mount = $('#productsMount');
 function renderCatalogue() {
-  mount.innerHTML = `<div class="la">${D.products.map(p => {
+  mount.innerHTML = `<div class="la">${D.products.map((p, i, all) => {
     const dt = DEF[p.id];
+    const minis = p.types.filter(t => t.k !== dt[0]).slice(0, 3);
+    // the odd last card spans the full row; fill its text column with the styles not already drawn
+    const wide = i === all.length - 1 && all.length % 2 === 1;
+    const rest = wide ? p.types.filter(t => t.k !== dt[0] && !minis.includes(t)).slice(0, 4) : [];
+    const gallery = rest.length ? `<div class="la-gallery">${rest.map(t => `<figure><span class="la-gd">${draw(p.id, t.k, { nodim: true, inset: false, label: t.n })}</span><figcaption>${esc(t.n)}</figcaption></figure>`).join('')}</div>` : '';
     return `<article class="la-card" id="${p.id}">
       <button class="la-hit" data-act="open" data-p="${p.id}" aria-label="View ${esc(p.name)} range"></button>
-      <div class="la-fig"><div class="la-minis">${p.types.filter(t => t.k !== dt[0]).slice(0, 3).map(t => `<span>${draw(p.id, t.k, { nodim: true, inset: false })}</span>`).join('')}</div><div class="la-dwg">${draw(p.id, dt[0], { d: dLab(p, dt[1]), L: p.noLen ? undefined : dt[2], inset: false })}</div></div>
+      <div class="la-fig"><div class="la-minis">${minis.map(t => `<span>${draw(p.id, t.k, { nodim: true, inset: false })}</span>`).join('')}</div><div class="la-dwg">${draw(p.id, dt[0], { d: dLab(p, dt[1]), L: p.noLen ? undefined : dt[2], inset: false })}</div></div>
       <div class="la-body"><div class="la-top"><h3>${esc(p.name)}</h3><span class="count">${p.types.length} styles</span></div>
         <p>${esc(p.short)}</p>
         <div class="chips">${p.types.slice(0, 5).map(t => `<span>${esc(t.n)}</span>`).join('')}${p.types.length > 5 ? `<span class="more">+${p.types.length - 5}</span>` : ''}</div>
-        <span class="la-go">View full range <i aria-hidden="true">→</i></span></div>
+        ${gallery}<span class="la-go">View full range <i aria-hidden="true">→</i></span></div>
     </article>`;
   }).join('')}</div>`;
 }
@@ -228,21 +233,34 @@ if (mount) {
 /* ---------- contact page ---------- */
 if ($('#rfq')) {
   if (store.get('prefill', false)) { store.set('prefill', false); fillFromBasket(); }
+  const f = id => $('#' + id).value.trim();
+  // one summary used by both the email and the WhatsApp message
+  const enquiry = () => {
+    const interest = $$('#fInterest input:checked').map(i => i.value).join(', ');
+    const phone = f('fPhone') ? '+91 ' + f('fPhone').replace(/^\+?91\s*/, '') : '';
+    let msg = f('fMsg');
+    if (basket.length && !/Parts requested:/.test(msg)) msg = (msg ? msg + '\n\n' : '') + 'Parts requested:\n' + basketText();
+    const body = `Name: ${f('fName')}\nCompany: ${f('fCompany')}\nEmail: ${f('fEmail')}\nPhone: ${phone}\nProduct interest: ${interest}\n\n${msg}`;
+    const who = f('fCompany') || f('fName');
+    const subj = `Enquiry${who ? ' from ' + who : ''}${interest ? ' — ' + interest : ''}`;
+    return { subj, body };
+  };
+  const waLink = () => { const q = enquiry(); return `https://wa.me/${C.phoneRaw}?text=${encodeURIComponent(q.subj + '\n\n' + q.body)}`; };
+  const wa = $('#waSend');
+  const syncWa = () => { if (wa) wa.href = waLink(); };
+  $('#rfq').addEventListener('input', syncWa); $('#rfq').addEventListener('change', syncWa); syncWa();
+  if (wa) wa.addEventListener('click', syncWa);
   $('#rfq').addEventListener('submit', e => {
     e.preventDefault();
-    const f = id => $('#' + id).value.trim();
     const bad = ['fName', 'fEmail'].filter(id => !f(id) || (id === 'fEmail' && !/^\S+@\S+\.\S+$/.test(f(id))));
     $$('#rfq input').forEach(i => i.classList.toggle('err', bad.includes(i.id)));
     if (bad.length) { $('#' + bad[0]).focus(); return; }
-    const interest = $$('#fInterest input:checked').map(i => i.value).join(', ');
-    const phone = f('fPhone') ? '+91 ' + f('fPhone').replace(/^\+?91\s*/, '') : '';
-    const body = `Name: ${f('fName')}\nCompany: ${f('fCompany')}\nEmail: ${f('fEmail')}\nPhone: ${phone}\nProduct interest: ${interest}\n\n${f('fMsg')}`;
-    const subj = `Enquiry from ${f('fCompany') || f('fName')}${interest ? ' — ' + interest : ''}`;
+    const { subj, body } = enquiry();
     const mailto = `mailto:${C.email}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
     const s = $('#sent'); s.hidden = false;
     s.innerHTML = `<p><b>Your email app should now open with the enquiry filled in.</b> If it didn't, use one of these:</p>
       <div class="send-row"><a class="btn btn-blue" href="${mailto}">Open email again</a>
-      <a class="btn btn-wa" href="https://wa.me/${C.phoneRaw}?text=${encodeURIComponent(subj + '\n\n' + body)}" target="_blank" rel="noopener">Send on WhatsApp</a>
+      <a class="btn btn-wa" href="${waLink()}" target="_blank" rel="noopener">Send on WhatsApp</a>
       <button type="button" class="btn btn-ghost light" id="copyQ">Copy text</button></div>`;
     $('#copyQ').addEventListener('click', () => { navigator.clipboard.writeText(body).then(() => toast('Enquiry copied'), () => toast('Copy not allowed here. Select the text instead.')); });
     location.href = mailto;
