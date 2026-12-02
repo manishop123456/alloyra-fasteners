@@ -184,9 +184,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .founder{background:var(--paper);padding-top:0;background:linear-gradient(180deg,#fff 0,#fff 40px,var(--paper) 40px)}
 .note-card{margin:0;background:#fff;border:1px solid var(--line);border-left:6px solid var(--blue);border-radius:8px;padding:clamp(26px,4vw,52px);box-shadow:var(--sh);position:relative}
 .note-card::before{content:"\201C";position:absolute;right:clamp(20px,4vw,48px);top:-6px;font:700 160px/1 var(--hd);color:rgba(10,99,190,.1)}
+.note-card h2{margin-bottom:.5em;position:relative}
 .note-card blockquote{margin:0}
-.note-card blockquote p{font-size:clamp(19px,1.8vw,22px);line-height:1.6;color:var(--ink);max-width:70ch}
-.placeholder{display:inline-block;font:600 14px var(--mono)!important;color:#b3261e!important;background:#fdecea;padding:4px 10px;border-radius:4px}
+.note-card blockquote p,.note-list{font-size:clamp(19px,1.8vw,22px);line-height:1.6;color:var(--ink);max-width:70ch}
+.note-lead{font-weight:600;margin-bottom:.5em}
+.note-list{margin:0 0 1em;padding-left:1.25em}
+.note-list li{margin-bottom:.45em}
+.note-list li::marker{color:var(--blue)}
+.note-list strong{font-weight:600;color:var(--ink)}
 .note-card figcaption{margin-top:8px;display:flex;flex-direction:column}
 .note-card figcaption b{font-family:var(--hd);font-size:22px}
 .note-card figcaption span{color:var(--steel);font-size:15px}
