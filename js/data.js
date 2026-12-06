@@ -3,7 +3,7 @@
    SIZE RANGES are standard industry ranges added for the website — confirm with the client before launch. */
 window.ALY = {
   contact: {
-    email: 'pnfastners99@gmail.com',
+    email: 'alloyrafasteners@gmail.com',
     phone: '+91 88509 08154',
     phoneRaw: '918850908154',
     address: ['Gala No. 7, Sector 1, Gorai Pada', 'Vasai Taluka Industrial Estate', 'Vasai East, Thane, Maharashtra'],
