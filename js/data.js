@@ -37,13 +37,23 @@ window.ALY = {
 
   products: [
     {
-      id: 'rivets', code: 'RVT', name: 'Rivets', one: 'rivet', short: 'Semi-hollow, hollow, solid and special-profile rivets',
+      id: 'rivets', code: 'RVT', name: 'Rivets', one: 'rivet', short: 'Semi-hollow, hollow, solid, pop (blind) and special-profile rivets',
       intro: 'Our core expertise. Cold-headed rivets with consistent head geometry and clean tail ends for manual and automatic riveting machines.',
       sizeKind: 'Ø', dim: 'Shank Ø',
       types: [
         { k: 'semi-hollow', n: 'Semi-hollow', g: 'Body', d: 'Partial bore at the tail. Rolls over with low setting force, which suits automatic riveting.' },
         { k: 'hollow', n: 'Hollow (tubular)', g: 'Body', d: 'Through-bore body for light assemblies, pivots, electrical and leather work.' },
         { k: 'solid', n: 'Solid', g: 'Body', d: 'Full solid shank for the highest shear strength in permanent joints.' },
+        { k: 'pop', n: 'Pop rivet', g: 'Body', d: 'Open-end blind rivet for sheet metal and panel joints — set from one side only.',
+          sizeKind: 'Ø', dim: 'Diameter',
+          dias: [2.4, 3.2, 4.0, 4.8, 6.4],
+          lens: [6, 8, 10, 12, 16, 20, 25, 30],
+          sizes: {
+            caption: 'Blind (pop) rivet: standard sizes (mm)',
+            head: ['Diameter (mm)', 'Drill hole (mm)', 'Typical length (mm)'],
+            rows: [['2.4', '2.5', '6 – 10'], ['3.2', '3.3', '6 – 25'], ['4.0', '4.1', '6 – 30'], ['4.8', '4.9', '8 – 30'], ['6.4', '6.5', '10 – 30']]
+          }
+        },
         { k: 'stepped', n: 'Stepped', g: 'Body', d: 'Two shank diameters for locating holes and pivot assemblies.' },
         { k: 'shoulder', n: 'Shoulder', g: 'Body', d: 'Shoulder sets a fixed gap so joined parts can rotate freely.' },
         { k: 'flat', n: 'Flat head', g: 'Head', d: 'Low flat head for a clean finish and good bearing area.' },
@@ -62,24 +72,69 @@ window.ALY = {
         head: ['Shank Ø d', 'Round head Ø', 'Head height', 'Length L'],
         rows: [['1.5', '2.6', '0.9', '3 – 10'], ['2', '3.5', '1.2', '3 – 14'], ['2.5', '4.4', '1.5', '4 – 16'], ['3', '5.2', '1.8', '4 – 20'], ['3.5', '6.1', '2.1', '5 – 22'], ['4', '7.0', '2.4', '5 – 25'], ['5', '8.8', '3.0', '6 – 30'], ['6', '10.5', '3.6', '8 – 35'], ['8', '14.0', '4.8', '10 – 40']]
       },
+      sizes2: {
+        caption: 'Blind (pop) rivet: standard sizes (mm)',
+        head: ['Diameter (mm)', 'Drill hole (mm)', 'Typical length (mm)'],
+        rows: [['2.4', '2.5', '6 – 10'], ['3.2', '3.3', '6 – 25'], ['4.0', '4.1', '6 – 30'], ['4.8', '4.9', '8 – 30'], ['6.4', '6.5', '10 – 30']]
+      },
       dias: [1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8],
       lens: [3, 4, 5, 6, 8, 10, 12, 14, 16, 20, 25, 30, 35, 40],
-      apps: ['Brake and clutch linings', 'Electrical contacts and switchgear', 'Hinges and pivot joints', 'Bags, leather goods and textiles', 'Appliance and auto assemblies']
+      apps: ['Brake and clutch linings', 'Electrical contacts and switchgear', 'Sheet-metal panels and enclosures (pop rivets)', 'Hinges and pivot joints', 'Bags, leather goods and textiles', 'Appliance and auto assemblies']
     },
     {
-      id: 'screws', code: 'SCR', name: 'Screws', one: 'screw', short: 'Machine screws in every head and drive style',
-      intro: 'Machine screws in metric and imperial threads, with a choice of head shapes and drive types for both assembly-line and field use.',
-      sizeKind: 'M', dim: 'Thread',
+      id: 'screws', code: 'SCR', name: 'Screws', one: 'screw', short: 'Metal, wooden, machine and self-drilling (SDS) screws',
+      intro: 'Metal (self-tapping), wooden, machine and self-drilling (SDS) screws in metric, imperial and gauge sizes.',
+      sizeKind: 'M', dim: 'Thread', catTabs: true,
+      categories: {
+        'Metal screws': {
+          sizeKind: 'ST', dim: 'Gauge size',
+          dias: [2.9, 3.5, 4.2, 4.8, 5.5, 6.3],
+          lens: [9.5, 13, 16, 19, 25, 32, 38, 50],
+          sizes: {
+            caption: 'Self-tapping metal screws (mm)',
+            head: ['Size', 'Nominal Ø (mm)', 'Approx. gauge', 'Length L'],
+            rows: [['ST2.9', '2.9', 'No. 4', '9.5 – 25'], ['ST3.5', '3.5', 'No. 6', '9.5 – 38'], ['ST4.2', '4.2', 'No. 8', '13 – 50'], ['ST4.8', '4.8', 'No. 10', '13 – 50'], ['ST5.5', '5.5', 'No. 12', '16 – 50'], ['ST6.3', '6.3', 'No. 14', '19 – 50']]
+          }
+        },
+        'Wooden screws': {
+          sizeKind: 'G', dim: 'Gauge size',
+          dias: [2.9, 3.5, 4.2, 4.8, 5.5, 6.3],
+          lens: [12, 16, 20, 25, 30, 38, 45, 50, 65, 75, 100],
+          sizes: {
+            caption: 'Wood screws: standard gauge sizes (mm)',
+            head: ['Gauge', 'Shank Ø (mm)', 'Length L'],
+            rows: [['No. 4', '2.9', '12 – 30'], ['No. 6', '3.5', '12 – 50'], ['No. 8', '4.2', '16 – 65'], ['No. 10', '4.8', '20 – 75'], ['No. 12', '5.5', '25 – 100'], ['No. 14', '6.3', '30 – 100']]
+          }
+        },
+        'Machine screw': {},
+        'SDS': {
+          sizeKind: 'ST', dim: 'Diameter',
+          dias: [4.2, 4.8, 5.5, 6.3],
+          lens: [13, 16, 19, 25, 32, 38, 50, 65, 75],
+          sizes: {
+            caption: 'Self-drilling screws (SDS · DIN 7504) (mm)',
+            head: ['Size', 'Nominal Ø (mm)', 'Max drill thickness', 'Length L'],
+            rows: [['ST4.2', '4.2', '3.0', '13 – 38'], ['ST4.8', '4.8', '4.5', '16 – 50'], ['ST5.5', '5.5', '6.0', '19 – 65'], ['ST6.3', '6.3', '6.0', '25 – 75']]
+          }
+        }
+      },
       types: [
-        { k: 'pan', n: 'Pan head', g: 'Head', d: 'Low rounded head with a large bearing surface. The most common machine screw.' },
-        { k: 'flat', n: 'Flat (CSK) head', g: 'Head', d: '90° countersunk head that finishes flush.' },
-        { k: 'round', n: 'Round head', g: 'Head', d: 'High domed head for decorative and traditional fittings.' },
-        { k: 'cheese', n: 'Cheese head', g: 'Head', d: 'Tall cylindrical head with a deep slot. Suits counterbored holes.' },
-        { k: 'slotted', n: 'Slotted', g: 'Drive', d: 'Single slot drive. Simple and tamper-tolerant.' },
-        { k: 'phillips', n: 'Phillips', g: 'Drive', d: 'Cross recess that self-centres. Fast with power tools.' },
-        { k: 'allen', n: 'Allen (socket cap)', g: 'Drive', d: 'Cylindrical head with hex socket for high torque.' },
-        { k: 'hexsocket', n: 'Hex socket set (grub)', g: 'Drive', d: 'Headless screw with hex socket, for locking collars and pulleys.' },
-        { k: 'spl', n: 'Special purpose', g: 'Special', d: 'Self-tapping, shoulder, captive and other made-to-drawing screws.' }
+        { k: 'selftap-pan', n: 'Self-tapping pan head', g: 'Metal screws', category: 'Metal screws', d: 'Pan-head sheet-metal screw (DIN 7981) that forms its own thread in pre-drilled holes.' },
+        { k: 'selftap-csk', n: 'Self-tapping CSK', g: 'Metal screws', category: 'Metal screws', d: '90° countersunk sheet-metal screw (DIN 7982) for flush sheet-metal joints.' },
+        { k: 'selftap-hex', n: 'Self-tapping hex', g: 'Metal screws', category: 'Metal screws', d: 'Hex-head sheet-metal screw (DIN 7976) for spanner or nut-driver fastening.' },
+        { k: 'wood-csk', n: 'Wood screw (CSK)', g: 'Wooden screws', category: 'Wooden screws', d: 'Countersunk wood screw with coarse single thread and tapered point for timber joints.' },
+        { k: 'wood-pan', n: 'Wood screw (pan)', g: 'Wooden screws', category: 'Wooden screws', d: 'Pan-head wood screw with coarse single thread for hinges, brackets and joinery.' },
+        { k: 'pan', n: 'Pan head', g: 'Machine screw', category: 'Machine screw', d: 'Low rounded head with a large bearing surface. The most common machine screw.' },
+        { k: 'flat', n: 'Flat (CSK) head', g: 'Machine screw', category: 'Machine screw', d: '90° countersunk head that finishes flush in tapped holes.' },
+        { k: 'round', n: 'Round head', g: 'Machine screw', category: 'Machine screw', d: 'High domed head for decorative and traditional fittings.' },
+        { k: 'cheese', n: 'Cheese head', g: 'Machine screw', category: 'Machine screw', d: 'Tall cylindrical head with a deep slot. Suits counterbored holes.' },
+        { k: 'slotted', n: 'Slotted', g: 'Machine screw', category: 'Machine screw', d: 'Single slot drive. Simple and tamper-tolerant.' },
+        { k: 'phillips', n: 'Phillips', g: 'Machine screw', category: 'Machine screw', d: 'Cross recess that self-centres. Fast with power tools.' },
+        { k: 'allen', n: 'Allen (socket cap)', g: 'Machine screw', category: 'Machine screw', d: 'Cylindrical head with hex socket for high torque.' },
+        { k: 'hexsocket', n: 'Hex socket set (grub)', g: 'Machine screw', category: 'Machine screw', d: 'Headless screw with hex socket, for locking collars and pulleys.' },
+        { k: 'spl', n: 'Special purpose', g: 'Machine screw', category: 'Machine screw', d: 'Shoulder, captive and other made-to-drawing machine screws.' },
+        { k: 'sds-hex', n: 'Hex head SDS (DIN 7504)', g: 'SDS', category: 'SDS', d: 'Self-drilling screw with fluted drill point and hex flange head — drills and taps steel in one pass.' },
+        { k: 'sds-csk', n: 'Countersunk SDS', g: 'SDS', category: 'SDS', d: 'Countersunk self-drilling screw with drill point for flush metal-to-metal fixing.' }
       ],
       specs: [
         { l: 'Threads', v: ['Metric', 'BSW', 'BSF', 'UNC', 'UNF'] },

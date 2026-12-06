@@ -69,6 +69,17 @@
     'semi-hollow': r => ({ g: H.round() + shank(X0, XE, r) + hid(XE - 62, XE, r * 0.55) + P(`M${XE - 62},${CY - r * 0.55}L${XE - 72},${CY}L${XE - 62},${CY + r * 0.55}`, 'h'), x1: X0 }),
     hollow: r => ({ g: H.flat() + shank(X0, XE, r) + hid(X0 - 9, XE, r * 0.55), x1: X0 }),
     solid: r => ({ g: H.round() + shank(X0, XE, r), x1: X0 }),
+    pop: r => ({
+      g: H.round(20, 35)
+        + shank(X0, 224, r, 2)
+        + hid(X0 - 8, 224, 5.5)
+        + P(`M224,${CY - 9}Q235,${CY - 9} 235,${CY}Q235,${CY + 9} 224,${CY + 9}Z`)
+        + shank(235, XE, 5.5, 1.5)
+        + Ln(252, CY - 5.5, 255, CY - 3, 't')
+        + Ln(252, CY + 5.5, 255, CY + 3, 't'),
+      x1: X0,
+      lx2: 224
+    }),
     stepped: r => ({ g: H.flat() + prof([[X0, X0 + 90, r], [X0 + 90, XE, r * 0.62]]), x1: X0, dr: r * 0.62 }),
     shoulder: r => ({ g: H.round() + prof([[X0, X0 + 70, r * 1.35], [X0 + 70, XE, r * 0.7]]), x1: X0, dr: r * 0.7 }),
     flat: r => ({ g: H.flat() + shank(X0, XE, r) + hid(XE - 50, XE, r * 0.5), x1: X0 }),
@@ -79,7 +90,15 @@
   };
 
   const thr = (x1, r, p) => shank(x1, XE, r) + thread(x1 + 4, XE - 2, r, p);
+  const tapThr = (x1, r, p = 9) => P(`M${x1},${CY - r}H${XE - 32}L${XE},${CY}L${XE - 32},${CY + r}H${x1}Z`) + thread(x1 + 4, XE - 28, r, p) + Ln(XE - 28, CY - r * 0.78, XE - 10, CY + r * 0.12, 't th');
+  const woodThr = (x1, r) => P(`M${x1},${CY - r}H${XE - 36}L${XE},${CY}L${XE - 36},${CY + r}H${x1}Z`) + thread(x1 + 52, XE - 32, r, 10) + Ln(XE - 32, CY - r * 0.78, XE - 11, CY + r * 0.12, 't th');
+  const sdsThr = (x1, r) => P(`M${x1},${CY - r}H${XE - 34}L${XE - 28},${CY - r * 0.65}H${XE - 16}L${XE},${CY}L${XE - 16},${CY + r * 0.65}H${XE - 28}L${XE - 34},${CY + r}H${x1}Z`) + thread(x1 + 4, XE - 36, r, 7) + Ln(XE - 28, CY - r * 0.65, XE - 14, CY, 't') + Ln(XE - 28, CY + r * 0.65, XE - 14, CY, 't') + Ln(XE - 28, CY, XE, CY, 't');
   F.screws = {
+    'selftap-pan': r => ({ g: H.pan() + tapThr(X0, r), x1: X0, ins: 'phillips' }),
+    'selftap-csk': r => ({ g: H.csk(r) + tapThr(X0, r), x1: X0 - 17, ins: 'phillips' }),
+    'selftap-hex': r => ({ g: H.hex() + tapThr(X0, r), x1: X0, ins: 'hexhead' }),
+    'wood-csk': r => ({ g: H.csk(r) + woodThr(X0, r), x1: X0 - 17, ins: 'phillips' }),
+    'wood-pan': r => ({ g: H.pan() + woodThr(X0, r), x1: X0, ins: 'phillips' }),
     pan: r => ({ g: H.pan() + thr(X0, r), x1: X0, ins: 'phillips' }),
     flat: r => ({ g: H.csk(r) + thr(X0, r), x1: X0 - 17, ins: 'phillips' }),
     round: r => ({ g: H.round(24, 33) + thr(X0, r), x1: X0, ins: 'slot' }),
@@ -88,7 +107,9 @@
     phillips: r => ({ g: H.pan() + thr(X0, r), x1: X0, ins: 'phillips' }),
     allen: r => ({ g: H.socket() + thr(X0, r), x1: X0, ins: 'hex' }),
     hexsocket: r => ({ g: shank(84, XE, r) + thread(88, XE - 2, r) + Ln(84, CY - 7, 100, CY - 7, 'h') + Ln(84, CY + 7, 100, CY + 7, 'h') + P(`M${XE},${CY - 8}L${XE - 5},${CY}L${XE},${CY + 8}`, 't'), x1: 84, ins: 'hex' }),
-    spl: r => ({ g: H.pan() + P(`M${X0},${CY - r}H${XE - 34}L${XE},${CY}L${XE - 34},${CY + r}H${X0}Z`) + thread(X0 + 4, XE - 30, r, 9) + Ln(XE - 30, CY - r * 0.8, XE - 8, CY, 't'), x1: X0, ins: 'phillips' })
+    spl: r => ({ g: H.pan() + tapThr(X0, r), x1: X0, ins: 'phillips' }),
+    'sds-hex': r => ({ g: H.flange() + sdsThr(X0, r), x1: X0, ins: 'flange' }),
+    'sds-csk': r => ({ g: H.csk(r) + sdsThr(X0, r), x1: X0 - 17, ins: 'phillips' })
   };
 
   const bshank = (x1, r) => shank(x1, XE, r) + thread(x1 + 90, XE - 2, r, 7) + Ln(x1 + 90, CY - r, x1 + 90, CY + r, 't');
@@ -127,10 +148,17 @@
     if (!fn) return '';
     const r = 17;
     const s = fn(r);
-    const x2 = s.x2 || XE, dr = s.dr || r;
+    const x2 = s.x2 || XE, lx2 = s.lx2 || x2, dr = s.dr || r;
     const dl = o.d || 'd', ll = o.L ? `L ${o.L}` : 'L';
     let dm;
     if (s.custom) dm = s.custom + `<text class="dt" x="${x2 + 27}" y="${s.dy + 4}">${dl}</text>` + `<g class="dims">${Ln(s.x1, 160, s.x1, 181, 'ex')}${Ln(x2, 160, x2, 181, 'ex')}${Ln(s.x1, 176, x2, 176, 'dm')}<text class="dt" x="${(s.x1 + x2) / 2}" y="170" text-anchor="middle">${ll}</text></g>`;
+    else if (lx2 !== x2) {
+      const y = 176, xd = x2 + 20;
+      dm = `<g class="dims">${Ln(s.x1, CY + dr + 6, s.x1, y + 5, 'ex')}${Ln(lx2, CY + dr + 6, lx2, y + 5, 'ex')}${Ln(s.x1, y, lx2, y, 'dm')}
+        <text class="dt" x="${(s.x1 + lx2) / 2}" y="${y - 6}" text-anchor="middle">${ll}</text>
+        ${Ln(x2 + 4, CY - dr, xd + 4, CY - dr, 'ex')}${Ln(x2 + 4, CY + dr, xd + 4, CY + dr, 'ex')}${Ln(xd, CY - dr, xd, CY + dr, 'dm')}
+        <text class="dt" x="${xd + 7}" y="${CY + 4}">${dl}</text></g>`;
+    }
     else dm = dims(s.x1, x2, dr, dl, ll);
     const ins = o.inset === false || !s.ins ? '' : inset(s.ins);
     return `<svg viewBox="0 0 360 200" class="dwg" role="img" aria-label="${o.label || type} drawing"><line class="c" x1="22" y1="${CY}" x2="${x2 + 14}" y2="${CY}"/>${s.g}${ins}${o.nodim ? '' : dm}</svg>`;

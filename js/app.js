@@ -5,7 +5,19 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fam = id => D.products.find(p => p.id === id);
 const typ = (p, k) => p.types.find(t => t.k === k) || p.types[0];
-const dLab = (p, d) => (p.sizeKind === 'M' ? 'M' : 'Ø') + d;
+const dLab = (p, d, t) => {
+  const k = (t && (t.sizeKind || (p.categories && p.categories[t.g] && p.categories[t.g].sizeKind))) || p.sizeKind;
+  if (k === 'M') return 'M' + d;
+  if (k === 'ST') return 'ST' + d;
+  if (k === 'G') return ({ 2.9: 'No. 4', 3.5: 'No. 6', 4.2: 'No. 8', 4.8: 'No. 10', 5.5: 'No. 12', 6.3: 'No. 14' })[d] || ('Ø' + d);
+  return 'Ø' + d;
+};
+const catCfg = (p, t) => (p.categories && t && p.categories[t.g]) || {};
+const activeDias = (p, t) => (t && t.dias) || catCfg(p, t).dias || p.dias;
+const activeLens = (p, t) => (t && t.lens) || catCfg(p, t).lens || p.lens;
+const activeDim = (p, t) => (t && t.dim) || catCfg(p, t).dim || p.dim;
+const activeSizeKind = (p, t) => (t && t.sizeKind) || catCfg(p, t).sizeKind || p.sizeKind;
+const isSS = v => /^SS\b|stainless/i.test(String(v || '').trim());
 const store = { get(k, f) { try { const v = localStorage.getItem('aly-' + k); return v ? JSON.parse(v) : f; } catch (e) { return f; } }, set(k, v) { try { localStorage.setItem('aly-' + k, JSON.stringify(v)); } catch (e) {} } };
 const DEF = { rivets: ['semi-hollow', 4, 12], screws: ['pan', 5, 20], bolts: ['hex', 12, 60], nuts: ['hex', 10, 0], turned: ['shaft', 20, 100] };
 const C = D.contact;
@@ -14,43 +26,66 @@ const C = D.contact;
 const hosts = {};
 let hostSeq = 0;
 function newState(pid, tk) {
-  const p = fam(pid), def = DEF[pid];
+  const p = fam(pid), def = DEF[pid], t = typ(p, tk || def[0]);
   const specA = p.specs.find(s => s.l === p.sel.a), specB = p.specs.find(s => s.l === p.sel.b);
-  return { p: pid, t: tk || def[0], d: def[1], L: def[2], a: specA.v[0], b: specB.v[0] };
+  const dias = activeDias(p, t), lens = activeLens(p, t);
+  const d = dias.includes(def[1]) ? def[1] : dias[0];
+  const L = p.noLen ? 0 : (lens.includes(def[2]) ? def[2] : lens[0]);
+  const a = specA.v[0], b = (specB.l === 'Finish' && isSS(a)) ? 'Natural' : specB.v[0];
+  return { p: pid, t: t.k, d, L, a, b };
 }
-function mountHost(el, st) { const id = 'h' + (++hostSeq); hosts[id] = { st }; el.dataset.host = id; renderHost(id); return id; }
+function mountHost(el, st) { const id = 'h' + (++hostSeq); hosts[id] = { st, prevFinish: st.b }; el.dataset.host = id; renderHost(id); return id; }
 function renderHost(id, focusId) {
   const el = document.querySelector(`[data-host="${id}"]`); if (!el) return;
   el.innerHTML = detailView(hosts[id].st);
   if (focusId) { const f = el.querySelector(`select[data-k="${focusId}"]`); if (f) f.focus(); }
 }
-const code = st => { const p = fam(st.p), t = typ(p, st.t); return `ALY-${p.code}-${t.k.replace(/[^a-z]/g, '').slice(0, 4).toUpperCase()}-${dLab(p, st.d).replace('Ø', 'D')}${p.noLen ? '' : 'x' + st.L}-${String(st.a).replace(/\s/g, '').toUpperCase()}`; };
-const sel = (k, label, vals, cur, fmt = v => v) => `<label class="fld">${label}<select data-k="${k}">${vals.map(v => `<option value="${esc(v)}"${String(v) === String(cur) ? ' selected' : ''}>${esc(fmt(v))}</option>`).join('')}</select></label>`;
+const code = st => { const p = fam(st.p), t = typ(p, st.t); return `ALY-${p.code}-${t.k.replace(/[^a-z]/g, '').slice(0, 4).toUpperCase()}-${dLab(p, st.d, t).replace('Ø', 'D').replace(/[^A-Za-z0-9.]/g, '')}${p.noLen ? '' : 'x' + st.L}-${String(st.a).replace(/\s/g, '').toUpperCase()}`; };
+const sel = (k, label, vals, cur, fmt = v => v, extra = '') => `<label class="fld">${label}<select data-k="${k}">${vals.map(v => `<option value="${esc(v)}"${String(v) === String(cur) ? ' selected' : ''}>${esc(fmt(v))}</option>`).join('')}</select>${extra}</label>`;
 const chips = vals => `<div class="chips">${vals.map(v => `<span>${esc(v)}</span>`).join('')}</div>`;
 
-function sizeTable(p, d) {
-  const one = (s, hl) => `<div class="scroll tbl-wrap"><table class="tbl"><caption>${esc(s.caption)}</caption><thead><tr>${s.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${s.rows.map(r => `<tr${hl && (r[0] === String(d) || r[0] === 'M' + d) ? ' class="on"' : ''}>${r.map((c, i) => `<td${i ? ' class="n"' : ''}>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+function sizeTable(p, d, t) {
+  const dl = dLab(p, d, t);
+  const one = (s, hl) => `<div class="scroll tbl-wrap"><table class="tbl"><caption>${esc(s.caption)}</caption><thead><tr>${s.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${s.rows.map(r => `<tr${hl && (r[0] === String(d) || r[0] === 'M' + d || r[0] === dl) ? ' class="on"' : ''}>${r.map((c, i) => `<td${i ? ' class="n"' : ''}>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const custom = (t && t.sizes) || catCfg(p, t).sizes;
+  if (custom) return one(custom, true);
   return one(p.sizes, true) + (p.sizes2 ? one(p.sizes2) : '');
 }
 function controls(st) {
-  const p = fam(st.p);
+  const p = fam(st.p), t = typ(p, st.t);
   const A = p.specs.find(s => s.l === p.sel.a), B = p.specs.find(s => s.l === p.sel.b);
+  const dias = activeDias(p, t), lens = activeLens(p, t);
+  const dFmt = activeSizeKind(p, t) === 'G' ? (v => `${dLab(p, v, t)} (${v} mm)`) : (v => dLab(p, v, t));
+  const ssNoPlate = B.l === 'Finish' && isSS(st.a);
+  const bField = ssNoPlate
+    ? `<label class="fld fld-dis">${esc(B.l.replace(/s$/, ''))}<select data-k="b" disabled><option value="Natural" selected>Plain / self-colour</option></select><small class="fld-note">Not applicable — stainless steel is used in its natural finish</small></label>`
+    : sel('b', B.l.replace(/s$/, ''), B.v, st.b);
   return `<div class="ctl">
-    ${sel('d', p.dim, p.dias, st.d, v => dLab(p, v))}
-    ${p.noLen ? '' : sel('L', 'Length (mm)', p.lens, st.L)}
+    ${sel('d', activeDim(p, t), dias, st.d, dFmt)}
+    ${p.noLen ? '' : sel('L', 'Length (mm)', lens, st.L)}
     ${sel('a', A.l.replace(/s$/, ''), A.v, st.a)}
-    ${sel('b', B.l.replace(/s$/, ''), B.v, st.b)}
+    ${bField}
   </div>`;
 }
 function addBlock(st) {
   return `<div class="codebox"><span>Part reference</span><code>${code(st)}</code></div>
   <button class="btn btn-blue wide" data-act="add">Add to enquiry list</button>`;
 }
-function dwg(st) { const p = fam(st.p), t = typ(p, st.t); return draw(p.id, t.k, { d: dLab(p, st.d), L: p.noLen ? undefined : st.L, label: t.n }); }
+function dwg(st) { const p = fam(st.p), t = typ(p, st.t); return draw(p.id, t.k, { d: dLab(p, st.d, t), L: p.noLen ? undefined : st.L, label: t.n }); }
 
 function detailView(st) {
   const p = fam(st.p), t = typ(p, st.t);
   const groups = [...new Set(p.types.map(x => x.g))];
+  const typePicker = p.catTabs
+    ? `<h4 class="det-h">Select screw category &amp; style</h4>
+       <div class="cat-tabs" role="tablist" aria-label="Screw categories">${groups.map(g => {
+         const count = p.types.filter(x => x.g === g).length;
+         const on = g === t.g;
+         return `<button type="button" role="tab" class="cat-tab${on ? ' on' : ''}" data-act="cat" data-cat="${esc(g)}" aria-selected="${on}">${esc(g)} <span>(${count})</span></button>`;
+       }).join('')}</div>
+       <div class="tiles">${p.types.filter(x => x.g === t.g).map(x => tile(p, x, x.k === t.k)).join('')}</div>`
+    : `<h4 class="det-h">All ${esc(p.one)} styles</h4>
+       ${groups.map(g => `<div class="tgroup"><span class="tg-l">${esc(g)}</span><div class="tiles">${p.types.filter(x => x.g === g).map(x => tile(p, x, x.k === t.k)).join('')}</div></div>`).join('')}`;
   return `<div class="det">
     <div class="det-fig"><div class="paper">${dwg(st)}</div></div>
     <div class="det-info">
@@ -61,10 +96,9 @@ function detailView(st) {
       ${addBlock(st)}
     </div>
   </div>
-  <h4 class="det-h">All ${esc(p.one)} styles</h4>
-  ${groups.map(g => `<div class="tgroup"><span class="tg-l">${esc(g)}</span><div class="tiles">${p.types.filter(x => x.g === g).map(x => tile(p, x, x.k === t.k)).join('')}</div></div>`).join('')}
+  ${typePicker}
   <div class="det-cols">
-    <div><h4 class="det-h">Standard sizes</h4>${sizeTable(p, st.d)}</div>
+    <div><h4 class="det-h">Standard sizes</h4>${sizeTable(p, st.d, t)}</div>
     <div><h4 class="det-h">Materials &amp; specifications</h4>${p.specs.map(s => `<div class="spec"><span>${esc(s.l)}</span>${chips(s.v)}</div>`).join('')}
       <h4 class="det-h">Typical applications</h4><ul class="apps">${p.apps.map(a => `<li>${esc(a)}</li>`).join('')}</ul></div>
   </div>`;
@@ -89,7 +123,7 @@ function renderCatalogue() {
       <div class="la-fig"><div class="la-minis">${minis.map(t => `<span>${draw(p.id, t.k, { nodim: true, inset: false })}</span>`).join('')}</div><div class="la-dwg">${draw(p.id, dt[0], { d: dLab(p, dt[1]), L: p.noLen ? undefined : dt[2], inset: false })}</div></div>
       <div class="la-body"><div class="la-top"><h3>${esc(p.name)}</h3><span class="count">${p.types.length} styles</span></div>
         <p>${esc(p.short)}</p>
-        <div class="chips">${p.types.slice(0, 5).map(t => `<span>${esc(t.n)}</span>`).join('')}${p.types.length > 5 ? `<span class="more">+${p.types.length - 5}</span>` : ''}</div>
+        <div class="chips">${p.catTabs ? [...new Set(p.types.map(t => t.g))].map(g => `<span>${esc(g)}</span>`).join('') : `${p.types.slice(0, 5).map(t => `<span>${esc(t.n)}</span>`).join('')}${p.types.length > 5 ? `<span class="more">+${p.types.length - 5}</span>` : ''}`}</div>
         ${gallery}<span class="la-go">View full range <i aria-hidden="true">→</i></span></div>
     </article>`;
   }).join('')}</div>`;
@@ -121,8 +155,11 @@ let basket = store.get('basket', []);
 const toast = msg => { const t = $('#toast'); t.textContent = msg; t.classList.add('in'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('in'), 2200); };
 function addToBasket(st) {
   const p = fam(st.p), t = typ(p, st.t), c = code(st);
+  const B = p.specs.find(s => s.l === p.sel.b);
+  const bVal = (B && B.l === 'Finish' && isSS(st.a)) ? 'Plain / self-colour' : st.b;
+  const title = (p.id === 'nuts' || t.n.toLowerCase().includes(p.one)) ? t.n : `${t.n} ${p.one}`;
   const ex = basket.find(i => i.code === c);
-  if (ex) ex.qty = ex.qty || ''; else basket.push({ code: c, title: `${t.n}${p.id === 'nuts' ? '' : ' ' + p.one}`, spec: `${dLab(p, st.d)}${p.noLen ? '' : ` × ${st.L} mm`} · ${st.a} · ${st.b}`, qty: '' });
+  if (ex) ex.qty = ex.qty || ''; else basket.push({ code: c, title, spec: `${dLab(p, st.d, t)}${p.noLen ? '' : ` × ${st.L} mm`} · ${st.a} · ${bVal}`, qty: '' });
   saveBasket(); toast(`Added ${t.n} to your enquiry list`);
 }
 function saveBasket() { store.set('basket', basket); renderBasket(); }
@@ -141,13 +178,22 @@ function fillFromBasket() {
 }
 
 /* ---------- events ---------- */
+function syncDims(st) {
+  const p = fam(st.p), t = typ(p, st.t), dias = activeDias(p, t), lens = activeLens(p, t);
+  if (!dias.includes(st.d)) st.d = t.k === 'pop' ? 3.2 : (dias.includes(4.2) ? 4.2 : (dias[Math.min(2, dias.length - 1)] || dias[0]));
+  if (!p.noLen && !lens.includes(st.L)) st.L = lens.includes(20) ? 20 : (lens.includes(19) ? 19 : (lens[Math.min(2, lens.length - 1)] || lens[0]));
+}
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-act]');
   if (a) {
     const act = a.dataset.act, hostEl = a.closest('[data-host]'), h = hostEl && hosts[hostEl.dataset.host];
     if (act === 'open') openDrawer(a.dataset.p, a.dataset.t);
     else if (act === 'close') closeDrawer();
-    else if (act === 'type' && h) { h.st.t = a.dataset.t; renderHost(hostEl.dataset.host); }
+    else if (act === 'cat' && h) {
+      const p = fam(h.st.p), first = p.types.find(x => x.g === a.dataset.cat);
+      if (first) { h.st.t = first.k; syncDims(h.st); renderHost(hostEl.dataset.host); }
+    }
+    else if (act === 'type' && h) { h.st.t = a.dataset.t; syncDims(h.st); renderHost(hostEl.dataset.host); }
     else if (act === 'add' && h) addToBasket(h.st);
     return;
   }
@@ -156,8 +202,14 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => {
   const s = e.target.closest('select[data-k]'); if (!s) return;
   const hostEl = s.closest('[data-host]'); if (!hostEl) return;
-  const st = hosts[hostEl.dataset.host].st, k = s.dataset.k;
+  const h = hosts[hostEl.dataset.host], st = h.st, k = s.dataset.k;
+  const p = fam(st.p), B = p.specs.find(sp => sp.l === p.sel.b);
   st[k] = (k === 'd' || k === 'L') ? +s.value : s.value;
+  if (k === 'b' && !isSS(st.a)) h.prevFinish = st.b;
+  if (k === 'a' && B.l === 'Finish') {
+    if (isSS(st.a)) { if (st.b !== 'Natural') h.prevFinish = st.b; st.b = 'Natural'; }
+    else st.b = (h.prevFinish && B.v.includes(h.prevFinish)) ? h.prevFinish : B.v[0];
+  }
   renderHost(hostEl.dataset.host, k);
 });
 document.addEventListener('input', e => { const q = e.target.closest('[data-q]'); if (q) { basket[+q.dataset.q].qty = q.value; store.set('basket', basket); } });
