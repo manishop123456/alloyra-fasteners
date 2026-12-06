@@ -7,7 +7,7 @@ window.ALY = {
     phone: '+91 88509 08154',
     phoneRaw: '918850908154',
     address: ['Gala No. 7, Sector 1, Gorai Pada', 'Vasai Taluka Industrial Estate', 'Vasai East, Thane, Maharashtra'],
-    gst: '[INSERT GST NUMBER]'
+    gst: '27QHZPS0491F1Z9'
   },
 
   /* g = grade chart shown inside each material card: [grade, typical use] */
